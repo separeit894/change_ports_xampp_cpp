@@ -60,6 +60,21 @@ void callback_MySQLButton(Fl_Widget *w, void *data) {
 
     window_button_mysql->show();
 }
+
+void callback_XamppControlButton(Fl_Widget *w, void *data) {
+    unsigned short width = 500, height = 250;
+    Fl_Window *window_button_xamppcontrol = new Fl_Window(width,height, "Menu Button Xampp Control");
+
+    Fl_Input *input = new Fl_Input((width/2), (height/10), 100, 50, "Enter new port Apache : ");
+    Fl_Input *input2 = new Fl_Input((width/2), (height/3), 100, 50, "Enter new port ApacheSSL : ");
+    Fl_Input *input3 = new Fl_Input((width/2), (height/1.8), 100, 50, "Enter new port MySQL : ");
+    Fl_Button *button_Apply = new Fl_Button((width/3.5), (height/1.3),150,50, "Apply");
+    button_Apply->type(FL_NORMAL_BUTTON);
+
+    button_Apply->callback(write_in_file, input);
+
+    window_button_xamppcontrol->show();
+}
  
 int main(int argc, char **argv) {
     unsigned short width = 600, height = 550;
@@ -80,6 +95,7 @@ int main(int argc, char **argv) {
 
     Fl_Button *button_xampp_control_ini = new Fl_Button((width/3.5), (height/1.3), 250,100, "Edit xampp control.ini\nAdministrator rights are required!");
     button_xampp_control_ini->type(FL_NORMAL_BUTTON);
+    button_xampp_control_ini->callback(callback_XamppControlButton);
 
     window->end();
     window->show(argc, argv);
