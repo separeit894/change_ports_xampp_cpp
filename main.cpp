@@ -1,11 +1,21 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <sstream>
+#include <iomanip>
+#include <ctime>
+
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Input.H>
 #include <FL\Fl_Int_Input.H>
+
+#include "config_json/config_json.h"
+#include "logging/logging.h"
+#include "core/core.h"
+
+const std::string VERSION = "0.0.5";
 
 void write_in_file(Fl_Widget *w, void *data) {
     // 1. Приводим void* обратно к Fl_Input*
@@ -108,6 +118,62 @@ int main(int argc, char **argv) {
 
     Fl_Window *window = new Fl_Window(width,height);
 
+    std::string name_program = argv[0];
+    int number = 25;
+    
+    
+    std::ostringstream LOG_ENTRY;
+
+    std::tm now = {};
+
+    for(int i = 1; i < argc;i++) {
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            LOG_ENTRY.str("");
+            LOG_ENTRY.clear();
+
+            std::ostringstream DESCRIPTION;
+
+            DESCRIPTION << std::endl << "Description : A simple script for changing Apache, ApacheSSL, MySQL ports in XAMPP" << std::endl
+            << "\t-h, --help"<< std::setw(number) << " : Show help program" << std::endl
+            << "\t-v, --version" <<std::setw(number) << " : Show version program" << std::endl
+            << "\t--create-config" <<std::setw(number) << " : Create config for edit" << std::endl;
+            
+            now = get_time();
+
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " + name_program + " : --help"+DESCRIPTION.str(); 
+
+            write_to_log_file(LOG_ENTRY.str());
+            return 0;
+        }
+        if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--version") == 0) {
+            LOG_ENTRY.str("");
+            LOG_ENTRY.clear();
+
+            now = get_time();
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " + name_program + " : -- version : " << VERSION;
+            
+            write_to_log_file(LOG_ENTRY.str());
+            return 0;
+        }  
+        if (strcmp(argv[i], "--create-config") == 0) {
+            LOG_ENTRY.str("");
+            LOG_ENTRY.clear();
+            
+            now = get_time();
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " << name_program << " : --create-config : ";
+            if (create_config()) {
+                LOG_ENTRY << "File 'config.json' succesfuly create";
+                write_to_log_file(LOG_ENTRY.str());
+                return 0;
+            }
+        }
+        // if (strcmp(argv[i], "--use-config") == 0) {
+
+        // }
+    }
+
+    json paths_files = read_config();
+    
     Fl_Button *button_Apache = new Fl_Button((width/3), (height/11),200,100, "Apache");
     button_Apache->type(FL_NORMAL_BUTTON);
     button_Apache->callback(callback_ApacheButton);
