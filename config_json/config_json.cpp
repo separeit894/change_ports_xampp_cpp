@@ -47,6 +47,8 @@ json read_config() {
     try {
         if(std::filesystem::exists(FILENAME) && std::filesystem::is_regular_file(FILENAME)) {
             oss << " : " << "Succesfully reading file " << FILENAME;
+            
+            write_to_log_file(oss.str());
 
             return json::parse(file);
         } else {
