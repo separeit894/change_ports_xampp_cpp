@@ -1,2 +1,7 @@
 .vscode/*
 CPX.exe
+apache/*
+backup/*
+mysql/*
+phpMyAdmin*
+xampp-control.ini
