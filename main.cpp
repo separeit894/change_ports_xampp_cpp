@@ -15,7 +15,7 @@
 #include "logging/logging.h"
 #include "core/core.h"
 
-const std::string VERSION = "0.0.6";
+const std::string VERSION = "0.0.7";
 
 json paths_files = read_config();
 
@@ -135,20 +135,7 @@ void write_in_file_xampp_control_ini(Fl_Widget *w, void *data) {
     auto* inputs = static_cast<std::vector<Fl_Int_Input*>*>(data);
     if (!inputs) return;
 
-    std::ofstream out("xampp_control.txt");
-    if (!out.is_open()) {
-        std::cerr << "Ошибка открытия файла для записи\n";
-        return;
-    }
-
-    // 2. Берём актуальный текст из поля ввода в момент нажатия
-    for(Fl_Int_Input* test : *inputs) {
-        if(test != nullptr) {
-            out << test->value() << std::endl;
-        }
-    }
-
-    out.close();
+    change_ports_xampp_control_ini(paths_files["Xampp Control INI"], *inputs);
 }
 
 
@@ -157,7 +144,7 @@ void callback_ApacheButton(Fl_Widget *w, void *data) {
     Fl_Window *window_button_apache = new Fl_Window(width,height, "Menu Button Apache");
     Fl_Int_Input *input = new Fl_Int_Input((width/2), (height/10), 100, 50, "Enter new port Apache : ");
 
-    Fl_Button *button_Apply = new Fl_Button((width/3.5), (height/3),150,50, "Apply");
+    Fl_Button *button_Apply = new Fl_Button((width/3.5), (height/3), 150, 50, "Apply");
     button_Apply->type(FL_NORMAL_BUTTON);
 
     button_Apply->callback(write_in_file_apache, input);
