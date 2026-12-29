@@ -1,6 +1,6 @@
 CXX = g++
 FLTK_FLAGS = $(shell fltk-config --cxxflags --ldstaticflags) -Iinclude/ -Iconfig_json/ -Icore/ -Icreate_backup_files/
-LDFLAGS = -static
+LDFLAGS = -static -lshell32
 TARGET = CPX
 SRC = main.cpp
 
