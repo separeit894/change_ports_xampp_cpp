@@ -7,3 +7,10 @@ std::tm get_time() {
 
     return local_tm;
 }
+
+const std::wstring get_exe_path() {
+    wchar_t exePath[MAX_PATH];
+    DWORD length = GetModuleFileNameW(NULL, exePath, MAX_PATH);
+
+    return std::wstring(exePath, length);
+}

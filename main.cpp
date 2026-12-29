@@ -1,5 +1,4 @@
 #include <iostream>
-#include <fstream>
 #include <vector>
 #include <sstream>
 #include <iomanip>
@@ -15,7 +14,10 @@
 #include "logging/logging.h"
 #include "core/core.h"
 
-const std::string VERSION = "0.0.7";
+const std::string VERSION = "0.0.8";
+bool no_admin = IsUserAnAdmin() ? true : false;
+
+std::wstring exePath = get_exe_path();
 
 json paths_files = read_config();
 
@@ -29,7 +31,7 @@ void callback_ApacheSSLButton(Fl_Widget *w, void *data);
 void callback_MySQLButton(Fl_Widget *w, void *data);
 void callback_XamppControlButton(Fl_Widget *w, void *data);
  
-int main(int argc, char **argv) {
+int main(int argc, char *argv[]) {
     unsigned short width = 600, height = 550;
 
     Fl_Window *window = new Fl_Window(width,height);
@@ -56,7 +58,7 @@ int main(int argc, char **argv) {
             
             now = get_time();
 
-            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " + name_program + " : --help"+DESCRIPTION.str(); 
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " + name_program + " : --help" + DESCRIPTION.str(); 
 
             write_to_log_file(LOG_ENTRY.str());
             return 0;
@@ -82,6 +84,16 @@ int main(int argc, char **argv) {
                 write_to_log_file(LOG_ENTRY.str());
                 return 0;
             }
+        }
+        if (strcmp(argv[i], "--no-admin") == 0) {
+            LOG_ENTRY.str("");
+            LOG_ENTRY.clear();
+            no_admin = true;
+
+            now = get_time();
+
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S") << " : " << name_program << " : --no-admin : run succesfully";
+            write_to_log_file(LOG_ENTRY.str());
         }
     }
 
@@ -179,18 +191,36 @@ void callback_MySQLButton(Fl_Widget *w, void *data) {
 }
 
 void callback_XamppControlButton(Fl_Widget *w, void *data) {
-    unsigned short width = 500, height = 250;
-    Fl_Window *window_button_xamppcontrol = new Fl_Window(width,height, "Menu Button Xampp Control");
+    std::tm now;
+    std::ostringstream LOG_ENTRY;
+    if(no_admin) {
+        unsigned short width = 500, height = 250;
+        Fl_Window *window_button_xamppcontrol = new Fl_Window(width,height, "Menu Button Xampp Control");
 
-    Fl_Int_Input *input = new Fl_Int_Input((width/2), (height/10), 100, 50, "Enter new port Apache : ");
-    Fl_Int_Input *input2 = new Fl_Int_Input((width/2), (height/3), 100, 50, "Enter new port ApacheSSL : ");
-    Fl_Int_Input *input3 = new Fl_Int_Input((width/2), (height/1.8), 100, 50, "Enter new port MySQL : ");
-    Fl_Button *button_Apply = new Fl_Button((width/3.5), (height/1.3),150,50, "Apply");
-    button_Apply->type(FL_NORMAL_BUTTON);
+        Fl_Int_Input *input = new Fl_Int_Input((width/2), (height/10), 100, 50, "Enter new port Apache : ");
+        Fl_Int_Input *input2 = new Fl_Int_Input((width/2), (height/3), 100, 50, "Enter new port ApacheSSL : ");
+        Fl_Int_Input *input3 = new Fl_Int_Input((width/2), (height/1.8), 100, 50, "Enter new port MySQL : ");
+        Fl_Button *button_Apply = new Fl_Button((width/3.5), (height/1.3),150,50, "Apply");
+        button_Apply->type(FL_NORMAL_BUTTON);
 
-    auto* inputs = new std::vector<Fl_Int_Input*> {input, input2, input3};
-    button_Apply->callback(write_in_file_xampp_control_ini, inputs);
+        auto* inputs = new std::vector<Fl_Int_Input*> {input, input2, input3};
+        button_Apply->callback(write_in_file_xampp_control_ini, inputs);
 
-    window_button_xamppcontrol->end();
-    window_button_xamppcontrol->show();
+        window_button_xamppcontrol->end();
+        window_button_xamppcontrol->show();
+    } else {
+
+        HINSTANCE ret = ShellExecuteW(NULL, L"runas", exePath.c_str(), L"", NULL, 5);
+        if((INT_PTR)ret > 32) {
+            return;
+        } else {
+            LOG_ENTRY.clear();
+            LOG_ENTRY.str("");
+
+            now = get_time();
+            LOG_ENTRY << std::put_time(&now, "%H:%M:%S")  << " : It didn’t work to restart the program with administrator privileges.";
+
+            write_to_log_file(LOG_ENTRY.str());
+        }
+    }
 }
